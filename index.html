@@ -60,9 +60,15 @@
   button.ghost{font:600 13px Inter;background:#fff;color:#444;border:1px solid #dcdcdc;border-radius:9px;padding:11px 16px;cursor:pointer}
   button.ghost:hover{border-color:#b5b5b5;color:#000}
   .fine{color:#8a8a8a;font-size:11.5px;margin:14px 0 0;line-height:1.5}
-  .coffee{margin:12px 0 0;padding-top:12px;border-top:1px solid #eee;font-size:12px;color:#8a8a8a}
-  .coffee button{font:600 12px Inter;color:#1e1e1e;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#cfcfcf}
-  .coffee button:hover{text-decoration-color:currentColor}
+  /* ---- coffee: a warm button on the start card, and a cup next to the ? button in game ---- */
+  button.cup{font:700 14px Inter;display:inline-flex;align-items:center;gap:8px;background:#fff4e2;color:#7a4300;border:1px solid #f3cf95;border-radius:9px;padding:11px 16px;cursor:pointer;margin-left:auto}
+  button.cup:hover{background:#ffeccb;border-color:#e9b35f}
+  button.cup svg{flex:none}
+  #coffeeFab{position:fixed;z-index:6;right:calc(58px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));height:34px;display:flex;align-items:center;gap:7px;padding:0 13px 0 10px;border-radius:17px;border:1px solid #f3cf95;background:#fff4e2;color:#7a4300;font:700 12px Inter;cursor:pointer;box-shadow:0 2px 12px #0002;opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease,background .2s}
+  #coffeeFab.on{opacity:1;transform:none}
+  #coffeeFab:hover{background:#ffeccb}
+  @media (pointer:coarse){#coffeeFab{bottom:auto;top:calc(4px + env(safe-area-inset-top,0px));right:calc(84px + env(safe-area-inset-right,0px));height:28px;padding:0 11px 0 8px;box-shadow:none}}
+  @media (prefers-reduced-motion: reduce){#coffeeFab{transition:none}}
   [hidden]{display:none!important}
 
   /* ---- touch pad ---- */
@@ -100,6 +106,8 @@
   </div>
 </div>
 
+<button id="coffeeFab" type="button" hidden aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.3 1 2.3M12 3.5c0 1 1 1.3 1 2.3"/></svg><span>Coffee</span></button>
+
 <div class="sheet" id="start">
   <div class="card">
     <p class="eyebrow">Playground v4 · Drafts · 3 libraries · 1 collaborator</p>
@@ -116,9 +124,9 @@
     <div class="row">
       <button class="go" id="bStart">Start wrecking</button>
       <button class="ghost" id="bMute0">Start muted</button>
+      <button class="cup" id="bCoffee" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.3 1 2.3M12 3.5c0 1 1 1.3 1 2.3"/></svg>Buy me a coffee</button>
     </div>
     <p class="fine">Every sound is synthesized live — gunfire, laser hum, rocket blasts, jetpack thrust, and a beat that speeds up as the file falls apart. The <strong>?</strong> button in the bottom-right corner reopens the controls at any time.</p>
-    <p class="coffee">Made this for fun. If you enjoy it, <button type="button" id="bCoffee">☕ buy me a coffee</button></p>
   </div>
 </div>
 
@@ -2921,6 +2929,8 @@ function begin(muted){
   if (A.sfx) A.sfx.gain.value = A.sfxOn ? 0.9 : 0;
   startSheet.hidden = true;
   paused = false; last = performance.now();
+  const fab = document.getElementById('coffeeFab');
+  fab.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => fab.classList.add('on')));
   toast('Welcome. Nothing is read-only.', TH.accent);
 }
 document.getElementById('bStart').onclick = () => begin(false);
@@ -2941,6 +2951,7 @@ window.CoffeeNudge?.init({
   onClose(){ if (coffeePaused){ coffeePaused = false; paused = false; last = performance.now(); } },
 });
 document.getElementById('bCoffee').onclick = () => window.CoffeeNudge?.open();
+document.getElementById('coffeeFab').onclick = e => { e.currentTarget.blur(); window.CoffeeNudge?.open(); }; // blur so Space (jump) can't reopen it
 
 /* keep progress across hot republishes */
 try {
